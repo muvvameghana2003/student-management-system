@@ -1,0 +1,30 @@
+<div class="dashboard">
+  <header class="welcome">
+    <h1>Dashboard</h1>
+    <p>Student Management System Overview</p>
+  </header>
+
+  <div class="cards">
+    <div class="card students">
+      <h3>Total Students</h3>
+      <h2>{{ totalStudents }}</h2>
+    </div>
+
+    <div class="card courses">
+      <h3>Total Courses</h3>
+      <h2>{{ totalCourses }}</h2>
+    </div>
+
+    <div class="card records">
+      <h3>Total Records</h3>
+      <h2>{{ students.length }}</h2>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button routerLink="/add-student">Add Student</button>
+    <button class="secondary" routerLink="/students">
+      View Students
+    </button>
+  </div>
+</div>
