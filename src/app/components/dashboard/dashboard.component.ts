@@ -16,7 +16,14 @@ export class DashboardComponent implements OnInit {
   constructor(private studentService: StudentService) { }
 
   ngOnInit(): void {
-    this.students = this.studentService.getStudents();
+    this.studentService.getStudents().subscribe({
+  next: (data) => {
+    this.students = data;
+  },
+  error: (error) => {
+    console.error('Error loading students:', error);
+  }
+});
 
     this.totalStudents = this.students.length;
 

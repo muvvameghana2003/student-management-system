@@ -1,8 +1,10 @@
+
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StudentService } from '../../services/student.service';
 import { Student } from '../../models/student';
+
 @Component({
   selector: 'app-student-form',
   templateUrl: './student-form.component.html',
@@ -46,40 +48,64 @@ export class StudentFormComponent implements OnInit {
       this.isEditMode = true;
       this.studentId = Number(id);
 
-      const student =
-        this.studentService.getStudentById(this.studentId);
-
-      if (student) {
-        this.studentForm.patchValue(student);
-      } else {
-        this.router.navigate(['/students']);
-      }
+      this.studentService.getStudentById(this.studentId)
+        .subscribe({
+          next: (student) => {
+            this.studentForm.patchValue(student);
+          },
+          error: (error) => {
+            console.error('Error loading student:', error);
+            alert('Student not found!');
+            this.router.navigate(['/students']);
+          }
+        });
     }
   }
 
   onSubmit(): void {
 
-  if (this.studentForm.invalid) {
-    this.studentForm.markAllAsTouched();
-    return;
+    if (this.studentForm.invalid) {
+      this.studentForm.markAllAsTouched();
+      return;
+    }
+
+    const student: Student = {
+      id: this.isEditMode ? this.studentId : 0,
+      fullName: this.studentForm.value.fullName,
+      email: this.studentForm.value.email,
+      course: this.studentForm.value.course,
+      age: Number(this.studentForm.value.age)
+    };
+
+    if (this.isEditMode) {
+
+      this.studentService.updateStudent(this.studentId, student)
+        .subscribe({
+          next: () => {
+            alert('Student updated successfully!');
+            this.router.navigate(['/students']);
+          },
+          error: (error) => {
+            console.error('Update failed:', error);
+            alert('Unable to update student.');
+          }
+        });
+
+    } else {
+
+      this.studentService.addStudent(student)
+        .subscribe({
+          next: () => {
+            alert('Student added successfully!');
+            this.router.navigate(['/students']);
+          },
+          error: (error) => {
+            console.error('Add failed:', error);
+            alert('Unable to add student.');
+          }
+        });
+    }
   }
-
-  const student: Student = {
-    id: this.isEditMode ? this.studentId : 0,
-    fullName: this.studentForm.value.fullName,
-    email: this.studentForm.value.email,
-    course: this.studentForm.value.course,
-    age: Number(this.studentForm.value.age)
-  };
-
-  if (this.isEditMode) {
-    this.studentService.updateStudent(student);
-  } else {
-    this.studentService.addStudent(student);
-  }
-
-  this.router.navigate(['/students']);
-}
 
   onCancel(): void {
     this.router.navigate(['/students']);
